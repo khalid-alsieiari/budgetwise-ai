@@ -1,60 +1,23 @@
-"""BudgetWise AI - smart shopping assistant.
-Recommends products by budget, category and needs using a transparent scoring model.
-"""
-from dataclasses import dataclass
+"""Backward-compatible entry point + CLI for BudgetWise AI."""
+from budgetwise_ai.catalog import CATALOG, CATEGORIES
+from budgetwise_ai.models import Product, UserPreferences
+from budgetwise_ai.recommender import recommend, explain, recommend_for_user
+from budgetwise_ai.search import search, filter_products, sort_products
+from budgetwise_ai.cart import Cart, plan_cart
 
-@dataclass
-class Product:
-    name: str
-    category: str
-    price: float
-    rating: float
-    features: list
+__all__ = ["CATALOG","CATEGORIES","Product","UserPreferences","recommend","explain",
+           "recommend_for_user","search","filter_products","sort_products","Cart","plan_cart"]
 
-CATALOG = [
-    Product("Noise-Cancelling Headphones", "electronics", 349, 4.7, ["bluetooth", "noise cancelling", "battery"]),
-    Product("Wireless Earbuds", "electronics", 149, 4.4, ["bluetooth", "compact"]),
-    Product("Smart Watch", "electronics", 599, 4.6, ["fitness", "notifications", "battery"]),
-    Product("Laptop Backpack", "accessories", 129, 4.5, ["laptop", "water resistant"]),
-    Product("Mechanical Keyboard", "electronics", 279, 4.8, ["typing", "rgb", "bluetooth"]),
-    Product("Budget Smartphone", "electronics", 799, 4.3, ["camera", "battery", "5g"]),
-    Product("Running Shoes", "fashion", 299, 4.6, ["comfort", "lightweight"]),
-    Product("Coffee Maker", "home", 249, 4.5, ["espresso", "compact"]),
-]
-
-def recommend(budget, category=None, needs=None, limit=3):
-    needs = [n.lower() for n in (needs or [])]
-    scored = []
-    for p in CATALOG:
-        if p.price > budget:
-            continue
-        if category and p.category != category.lower():
-            continue
-        score = p.rating * 10
-        score += sum(8 for n in needs if any(n in f for f in p.features))
-        score += max(0, (budget - p.price) / budget) * 5  # value for money
-        scored.append((round(score, 1), p))
-    return sorted(scored, reverse=True, key=lambda x: x[0])[:limit]
+def main():
+    print("BudgetWise AI - Smart Shopping Assistant")
+    budget = float(input("Your budget (AED): "))
+    category = input(f"Category {CATEGORIES} (blank = any): ") or None
+    needs = [n.strip() for n in input("Needs, comma separated: ").split(",") if n.strip()]
+    results = recommend(budget, category, needs, limit=5)
+    if not results:
+        print("No products fit this budget.")
+    for score, product in results:
+        print(explain(product, budget, needs))
 
 if __name__ == "__main__":
-    budget = float(input("Your budget (AED): "))
-    category = input("Category (electronics/accessories/fashion/home, blank = any): ") or None
-    needs = input("Needs, comma separated (e.g. bluetooth,battery): ").split(",")
-    for score, p in recommend(budget, category, [n.strip() for n in needs if n.strip()]):
-        print(f"{p.name} - AED {p.price:.0f} - rating {p.rating} - match score {score}")
-
-def search(keyword):
-    """Search catalog by name, category or feature."""
-    k = keyword.lower()
-    return [p for p in CATALOG if k in p.name.lower() or k in p.category or any(k in f for f in p.features)]
-
-def plan_cart(budget, categories):
-    """Pick the best-rated product per category while staying within total budget."""
-    cart, remaining = [], budget
-    for cat in categories:
-        options = recommend(remaining, cat, limit=1)
-        if options:
-            _, product = options[0]
-            cart.append(product)
-            remaining -= product.price
-    return cart, round(remaining, 2)
+    main()

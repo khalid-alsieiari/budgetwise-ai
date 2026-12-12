@@ -1,36 +1,33 @@
 # BudgetWise AI — Smart Shopping Assistant
 
-A Python application that helps users choose products within their budget, similar to an online store with an AI assistant.
+A Python application that helps users choose products within their budget, similar to an online store with an AI assistant. Built by Khalid Faraj Alsieiari, Application Development graduate, Higher Colleges of Technology, Abu Dhabi.
 
 ## Features
-- **Web interface** (`app.py`) — search by budget, category and needs in the browser
-- **Recommendation engine** — transparent scoring: rating + needs match + value for money
-- **Budget guarantee** — never recommends products above your budget
-- **Product search** by name, category or feature
-- **Cart planner** — picks the best product per category within a total budget
-- **Unit tests** covering budget, category, needs, search and cart planning
+- 30-product catalog across electronics, accessories, fashion, home, fitness, beauty and toys (prices in AED)
+- Recommendation engine with transparent scoring: rating + needs match + favourite category/brand + value for money, with a human-readable explanation for every recommendation
+- Budget guarantee: never recommends products above your budget
+- Product search, filtering (price/category/rating/brand) and sorting
+- Shopping cart with budget tracking and a cart planner (best product per category within a total budget)
+- User preferences that learn from purchases and save/load as JSON
+- Web interface plus JSON API (`/api/recommend`, `/api/catalog`), command-line interface, and unit tests
 
-## Run the web app
-```bash
-python app.py
-# open http://localhost:8000
+## Project structure
+```
+budgetwise_ai/   models, catalog, recommender, search, cart, preferences
+budgetwise.py    compatibility entry point
+app.py           web app (standard library only)
+cli.py           command-line interface
+test_budgetwise.py
 ```
 
-## Run the CLI
+## Run
 ```bash
-python budgetwise.py
-```
-
-## Test
-```bash
+python app.py            # web app at http://localhost:8000
+python cli.py recommend --budget 400 --category electronics --needs bluetooth,battery
+python cli.py search bluetooth
+python cli.py plan --budget 600 --categories electronics,home
 python -m pytest
 ```
 
-## Example
-Budget AED 400, electronics, needs: bluetooth
-→ Mechanical Keyboard (AED 279, ★4.8), Noise-Cancelling Headphones (AED 349, ★4.7), Wireless Earbuds (AED 149, ★4.4)
-
 ## Tech
-Python (standard library only), dataclasses, http.server, pytest
-
-Built by Khalid Faraj Alsieiari, Application Development graduate, Higher Colleges of Technology, Abu Dhabi.
+Python (standard library only), dataclasses, http.server, argparse, pytest
