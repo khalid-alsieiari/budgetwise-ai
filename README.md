@@ -3,14 +3,20 @@
 A Python application that helps users choose products within their budget, similar to an online store with an AI assistant.
 
 ## Features
-- Product catalog with categories, prices, ratings and features
-- Budget filtering — never recommends products above your budget
-- Category filtering
-- Needs-based matching (e.g. bluetooth, battery, comfort)
-- Transparent scoring: rating + needs match + value for money
-- Unit tests with pytest
+- **Web interface** (`app.py`) — search by budget, category and needs in the browser
+- **Recommendation engine** — transparent scoring: rating + needs match + value for money
+- **Budget guarantee** — never recommends products above your budget
+- **Product search** by name, category or feature
+- **Cart planner** — picks the best product per category within a total budget
+- **Unit tests** covering budget, category, needs, search and cart planning
 
-## Run
+## Run the web app
+```bash
+python app.py
+# open http://localhost:8000
+```
+
+## Run the CLI
 ```bash
 python budgetwise.py
 ```
@@ -20,7 +26,11 @@ python budgetwise.py
 python -m pytest
 ```
 
+## Example
+Budget AED 400, electronics, needs: bluetooth
+→ Mechanical Keyboard (AED 279, ★4.8), Noise-Cancelling Headphones (AED 349, ★4.7), Wireless Earbuds (AED 149, ★4.4)
+
 ## Tech
-Python, dataclasses, pytest
+Python (standard library only), dataclasses, http.server, pytest
 
 Built by Khalid Faraj Alsieiari, Application Development graduate, Higher Colleges of Technology, Abu Dhabi.

@@ -42,3 +42,19 @@ if __name__ == "__main__":
     needs = input("Needs, comma separated (e.g. bluetooth,battery): ").split(",")
     for score, p in recommend(budget, category, [n.strip() for n in needs if n.strip()]):
         print(f"{p.name} - AED {p.price:.0f} - rating {p.rating} - match score {score}")
+
+def search(keyword):
+    """Search catalog by name, category or feature."""
+    k = keyword.lower()
+    return [p for p in CATALOG if k in p.name.lower() or k in p.category or any(k in f for f in p.features)]
+
+def plan_cart(budget, categories):
+    """Pick the best-rated product per category while staying within total budget."""
+    cart, remaining = [], budget
+    for cat in categories:
+        options = recommend(remaining, cat, limit=1)
+        if options:
+            _, product = options[0]
+            cart.append(product)
+            remaining -= product.price
+    return cart, round(remaining, 2)
